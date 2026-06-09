@@ -6,4 +6,4 @@ data/
 *.duckdb.wal
 salt.txt
 *.salt
-.databox_vault/
+.cloakbox_vault/

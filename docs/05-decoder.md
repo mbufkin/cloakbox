@@ -5,7 +5,7 @@ isolated. See [`decode/`](../decode/) for the tool and its README.
 
 ## Design principles
 - **Physically separate.** The decoder imports nothing from the pipeline and reads
-  only `~/.databox_vault/mapping.duckdb` (read-only). It has no network.
+  only `~/.cloakbox_vault/mapping.duckdb` (read-only). It has no network.
 - **Human-triggered only.** It is a CLI a person runs. It is never registered as an
   MCP tool and never wired into an agent loop. An LLM literally has no handle to it.
 - **Out of reach of the gateway.** The mapping and salt live outside the repo, in a

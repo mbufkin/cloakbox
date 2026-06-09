@@ -1,22 +1,22 @@
 #!/usr/bin/env python3
 """
-DataBox build engine — turns a read-only vault into a sanitized databox.duckdb
+Cloakbox build engine — turns a read-only vault into a sanitized cloakbox.duckdb
 plus an isolated mapping.duckdb used for manual re-identification.
 
 Subcommands
 -----------
   init      Create the decode directory + generate a secret salt (run once).
-  build     Read the vault (read-only) and (re)build databox.duckdb + mapping.duckdb.
-  validate  Scan the databox for leaked PII and report k-anonymity violations.
+  build     Read the vault (read-only) and (re)build cloakbox.duckdb + mapping.duckdb.
+  validate  Scan the cloakbox for leaked PII and report k-anonymity violations.
 
 Best-practice notes (why it is built this way)
 ----------------------------------------------
 * The vault is opened with READ_ONLY so a bug here can NEVER corrupt source data.
 * The secret salt lives in a 0600 file outside the repo and is mixed into every
   hash; it is injected only as a TEMP MACRO, so it is never written into
-  databox.duckdb nor into the audited, human-readable generated SQL.
+  cloakbox.duckdb nor into the audited, human-readable generated SQL.
 * Tokens are deterministic (same input -> same token) so joins survive, but they
-  are one-way: databox.duckdb has no path back to real identities. Only
+  are one-way: cloakbox.duckdb has no path back to real identities. Only
   mapping.duckdb (kept on the isolated decode side) can reverse them.
 * Validation FAILS CLOSED: if any email-shaped value or mis-formatted token is
   found, the build is treated as unsafe (non-zero exit).
@@ -29,20 +29,20 @@ import sys
 
 import duckdb
 
-import databox_config as cfg
+import cloakbox_config as cfg
 
 
 # ---------------------------------------------------------------------------
 # Salt handling
 # ---------------------------------------------------------------------------
 def load_salt() -> str:
-    """Load the secret salt from $DATABOX_SALT or the 0600 salt file.
+    """Load the secret salt from $CLOAKBOX_SALT or the 0600 salt file.
 
     We refuse to run without a salt rather than silently using a weak default:
     an empty/known salt would let an attacker brute-force short, guessable
     identifiers back out of the tokens.
     """
-    salt = os.environ.get("DATABOX_SALT")
+    salt = os.environ.get("CLOAKBOX_SALT")
     if salt:
         return salt
     if os.path.exists(cfg.SALT_FILE):
@@ -50,8 +50,8 @@ def load_salt() -> str:
             return fh.read().strip()
     sys.exit(
         "ERROR: no salt found.\n"
-        f"  Run `python build_databox.py init` to generate one at {cfg.SALT_FILE},\n"
-        "  or set the DATABOX_SALT environment variable."
+        f"  Run `python build_cloakbox.py init` to generate one at {cfg.SALT_FILE},\n"
+        "  or set the CLOAKBOX_SALT environment variable."
     )
 
 
@@ -69,7 +69,7 @@ def cmd_init(_args) -> None:
         fh.write(salt + "\n")
     os.chmod(cfg.SALT_FILE, 0o600)
     print(f"Wrote a new secret salt to {cfg.SALT_FILE} (mode 600).")
-    print("Back this file up securely. If you lose it you can rebuild the databox,")
+    print("Back this file up securely. If you lose it you can rebuild the cloakbox,")
     print("but tokens will change and old decoded references will no longer match.")
 
 
@@ -162,17 +162,17 @@ def keep_expr(col: str, data_type: str) -> str:
 def cmd_build(_args) -> None:
     salt = load_salt()
 
-    databox_path = os.path.abspath(cfg.DATABOX_PATH)
-    os.makedirs(os.path.dirname(databox_path), exist_ok=True)
+    cloakbox_path = os.path.abspath(cfg.CLOAKBOX_PATH)
+    os.makedirs(os.path.dirname(cloakbox_path), exist_ok=True)
     os.makedirs(cfg.DECODE_DIR, mode=0o700, exist_ok=True)
 
     # Start from clean output files so a rebuild always mirrors the current vault.
-    for p in (databox_path, cfg.MAPPING_PATH):
+    for p in (cloakbox_path, cfg.MAPPING_PATH):
         if os.path.exists(p):
             os.remove(p)
 
-    # databox is the primary (writable) connection; vault is attached read-only.
-    con = duckdb.connect(databox_path)
+    # cloakbox is the primary (writable) connection; vault is attached read-only.
+    con = duckdb.connect(cloakbox_path)
     con.execute(f"ATTACH {q_lit(os.path.abspath(cfg.VAULT_PATH))} AS vault (READ_ONLY)")
     con.execute(f"ATTACH {q_lit(cfg.MAPPING_PATH)} AS map")
 
@@ -195,7 +195,7 @@ def cmd_build(_args) -> None:
     generated_sql = []   # human-auditable SQL (salt-free)
 
     tables = [t for t in list_tables(con, "vault") if t not in cfg.EXCLUDE_TABLES]
-    print(f"Building databox from {len(tables)} tables (excluded: {sorted(cfg.EXCLUDE_TABLES)})\n")
+    print(f"Building cloakbox from {len(tables)} tables (excluded: {sorted(cfg.EXCLUDE_TABLES)})\n")
 
     for table in tables:
         cols = list_columns_typed(con, table, "vault")
@@ -259,14 +259,14 @@ def cmd_build(_args) -> None:
     sql_path = os.path.join(build_dir, "generated_sync.sql")
     with open(sql_path, "w", encoding="utf-8") as fh:
         fh.write(
-            "-- AUTO-GENERATED by build_databox.py. Do not edit.\n"
+            "-- AUTO-GENERATED by build_cloakbox.py. Do not edit.\n"
             "-- The tok() macro (which carries the secret salt) is created at runtime\n"
             "-- and is intentionally NOT included here, so this file holds no secret.\n\n"
         )
         fh.write("\n\n".join(generated_sql) + "\n")
 
-    print(f"\nDone.\n  databox: {databox_path}\n  mapping: {cfg.MAPPING_PATH}\n  sql:     {sql_path}")
-    print("\nNext: `python build_databox.py validate`")
+    print(f"\nDone.\n  cloakbox: {cloakbox_path}\n  mapping: {cfg.MAPPING_PATH}\n  sql:     {sql_path}")
+    print("\nNext: `python build_cloakbox.py validate`")
 
 
 # ---------------------------------------------------------------------------
@@ -276,11 +276,11 @@ EMAIL_RX = r"[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}"
 
 
 def cmd_validate(_args) -> None:
-    databox_path = os.path.abspath(cfg.DATABOX_PATH)
-    if not os.path.exists(databox_path):
-        sys.exit("ERROR: databox not found. Run `build` first.")
+    cloakbox_path = os.path.abspath(cfg.CLOAKBOX_PATH)
+    if not os.path.exists(cloakbox_path):
+        sys.exit("ERROR: cloakbox not found. Run `build` first.")
 
-    con = duckdb.connect(databox_path, read_only=True)
+    con = duckdb.connect(cloakbox_path, read_only=True)
     failures = []
 
     catalog = con.execute("SELECT current_database()").fetchone()[0]
@@ -363,11 +363,11 @@ def cmd_validate(_args) -> None:
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="DataBox build engine")
+    parser = argparse.ArgumentParser(description="Cloakbox build engine")
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("init", help="create decode dir + secret salt").set_defaults(func=cmd_init)
-    sub.add_parser("build", help="build databox.duckdb + mapping.duckdb").set_defaults(func=cmd_build)
-    sub.add_parser("validate", help="scan databox for PII + k-anonymity").set_defaults(func=cmd_validate)
+    sub.add_parser("build", help="build cloakbox.duckdb + mapping.duckdb").set_defaults(func=cmd_build)
+    sub.add_parser("validate", help="scan cloakbox for PII + k-anonymity").set_defaults(func=cmd_validate)
     args = parser.parse_args()
     args.func(args)
 

@@ -1,14 +1,14 @@
 """
-DataBox pipeline configuration — the "policy registry".
+Cloakbox pipeline configuration — the "policy registry".
 
-This is the ONE file you edit to point DataBox at your own warehouse. Everything the
+This is the ONE file you edit to point Cloakbox at your own warehouse. Everything the
 build engine does is driven by the rules below, so adding a new table or column is a
 config change, not a code change. That separation (policy vs. mechanism) is what makes
 the system durable and auditable.
 
 Pipeline shape
 --------------
-    vault.duckdb (read-only)  ->  build_databox.py  ->  databox.duckdb (sanitized, LLM-safe)
+    vault.duckdb (read-only)  ->  build_cloakbox.py  ->  cloakbox.duckdb (sanitized, LLM-safe)
                                                      ->  mapping.duckdb (decode side, ISOLATED)
 
 How each column is decided (first match wins)
@@ -38,31 +38,31 @@ import re
 # and large data files never have to be hard-coded or committed.
 # ---------------------------------------------------------------------------
 
-# The real warehouse (the "vault"). Opened READ-ONLY — DataBox never writes to it.
+# The real warehouse (the "vault"). Opened READ-ONLY — Cloakbox never writes to it.
 # Defaults to the synthetic example vault so `make_example_vault.py` works out of the box.
 VAULT_PATH = os.environ.get(
-    "DATABOX_VAULT_PATH",
+    "CLOAKBOX_VAULT_PATH",
     os.path.join(os.path.dirname(__file__), "..", "data", "vault.duckdb"),
 )
 
 # The sanitized output an LLM is allowed to see. This is the ONLY file the
 # read-only MCP gateway should ever open.
-DATABOX_PATH = os.environ.get(
-    "DATABOX_OUT_PATH",
-    os.path.join(os.path.dirname(__file__), "..", "data", "databox.duckdb"),
+CLOAKBOX_PATH = os.environ.get(
+    "CLOAKBOX_OUT_PATH",
+    os.path.join(os.path.dirname(__file__), "..", "data", "cloakbox.duckdb"),
 )
 
 # The decode side: token -> real value. This MUST live somewhere the LLM / MCP
 # process cannot reach. Default is OUTSIDE the repo, in a restricted home dir.
 DECODE_DIR = os.environ.get(
-    "DATABOX_DECODE_DIR", os.path.expanduser("~/.databox_vault")
+    "CLOAKBOX_DECODE_DIR", os.path.expanduser("~/.cloakbox_vault")
 )
 MAPPING_PATH = os.path.join(DECODE_DIR, "mapping.duckdb")
 SALT_FILE = os.path.join(DECODE_DIR, "salt.txt")
 
 # k-anonymity threshold: the `validate` step reports any quasi-identifier group
 # that maps to fewer than this many distinct subjects.
-K_ANONYMITY = int(os.environ.get("DATABOX_K", "5"))
+K_ANONYMITY = int(os.environ.get("CLOAKBOX_K", "5"))
 
 # How many hex chars of the hash to keep per token. 12 hex = 48 bits, which is
 # collision-safe for millions of rows while staying short and human-readable.
@@ -83,7 +83,7 @@ DOMAIN_PREFIX = {
 
 # ---------------------------------------------------------------------------
 # Tables to skip entirely (e.g. malformed dumps, staging junk, anything you have
-# not classified yet). Anything NOT listed here is mirrored into the databox.
+# not classified yet). Anything NOT listed here is mirrored into the cloakbox.
 # ---------------------------------------------------------------------------
 EXCLUDE_TABLES = set()
 

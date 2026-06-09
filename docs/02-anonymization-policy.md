@@ -1,6 +1,6 @@
 # 02 — Anonymization policy
 
-All policy lives in [`pipeline/databox_config.py`](../pipeline/databox_config.py).
+All policy lives in [`pipeline/cloakbox_config.py`](../pipeline/cloakbox_config.py).
 This doc explains the *why* behind it.
 
 ## Per-column decision
@@ -51,4 +51,4 @@ LLM) is a policy choice you layer on top.
 ## Local vs. cloud LLMs
 Tables with sensitive attributes (ethnicity, disability, health) can be marked
 `RESTRICTED_TABLES`. Even tokenized, you may want those reachable only by a *local*
-model. DataBox marks them; your gateway policy enforces the gating.
+model. Cloakbox marks them; your gateway policy enforces the gating.

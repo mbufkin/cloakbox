@@ -1,12 +1,12 @@
 {
-  "// note": "Copy to .cursor/mcp.json (or your client's MCP config). This exposes ONLY the sanitized databox.duckdb to the LLM, read-only. Never point this at the vault or the mapping.",
+  "// note": "Copy to .cursor/mcp.json (or your client's MCP config). This exposes ONLY the sanitized cloakbox.duckdb to the LLM, read-only. Never point this at the vault or the mapping.",
   "mcpServers": {
-    "databox": {
+    "cloakbox": {
       "command": "uvx",
       "args": [
         "mcp-server-motherduck",
         "--db-path",
-        "/ABSOLUTE/PATH/TO/databox/data/databox.duckdb",
+        "/ABSOLUTE/PATH/TO/cloakbox/data/cloakbox.duckdb",
         "--ephemeral-connections"
       ]
     }

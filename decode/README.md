@@ -1,13 +1,13 @@
-# DataBox decoder (isolated re-identification)
+# Cloakbox decoder (isolated re-identification)
 
-This is the **only** tool that can turn DataBox tokens back into real values, and
+This is the **only** tool that can turn Cloakbox tokens back into real values, and
 it is deliberately kept away from anything an LLM can reach.
 
 ## Isolation rules
 - Run it **manually**, as a human. Never wire it into an agent or automated flow.
-- It reads `~/.databox_vault/mapping.duckdb` **read-only** and imports nothing
+- It reads `~/.cloakbox_vault/mapping.duckdb` **read-only** and imports nothing
   from the pipeline — no network, no shared state.
-- Decoded output contains **real PII**. Keep it out of the repo, the databox, and
+- Decoded output contains **real PII**. Keep it out of the repo, the cloakbox, and
   any LLM-readable path.
 
 ## Usage
@@ -26,5 +26,5 @@ python3 decode.py --file report.txt --report
 
 ## Audit trail
 Every run appends a **tokens-only** line (timestamp, user, host, counts) to
-`~/.databox_vault/decode_audit.log`. Real values are never logged — the log proves
+`~/.cloakbox_vault/decode_audit.log`. Real values are never logged — the log proves
 *who re-identified what and when* without itself becoming a leak.

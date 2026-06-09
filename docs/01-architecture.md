@@ -1,13 +1,13 @@
 # 01 — Architecture
 
-DataBox has three layers. The whole design exists so that **an LLM can do real
+Cloakbox has three layers. The whole design exists so that **an LLM can do real
 analytical work on your data without ever seeing a real identity** — and so a bug
 or prompt-injection on the AI side has no path back to the sensitive source.
 
 ```
-┌─────────────────────┐     build_databox.py      ┌──────────────────────┐
-│  VAULT               │  ───────────────────────► │  DATA BOX            │
-│  vault.duckdb        │   (read-only attach)       │  databox.duckdb      │
+┌─────────────────────┐     build_cloakbox.py      ┌──────────────────────┐
+│  VAULT               │  ───────────────────────► │  CLOAKBOX            │
+│  vault.duckdb        │   (read-only attach)       │  cloakbox.duckdb      │
 │  real names + IDs    │                            │  tokens, no PII      │
 └─────────────────────┘            │               └──────────────────────┘
                                    │                          ▲
@@ -26,18 +26,18 @@ or prompt-injection on the AI side has no path back to the sensitive source.
 ```
 
 ## Layer 1 — The Vault
-Your real warehouse. DataBox opens it **READ-ONLY** and never writes to it, so the
+Your real warehouse. Cloakbox opens it **READ-ONLY** and never writes to it, so the
 pipeline can never corrupt or leak source data through a write path.
 
-## Layer 2 — The Data Box
-A separate, materialized `databox.duckdb` that is a faithful analytical copy of the
+## Layer 2 — The Cloakbox
+A separate, materialized `cloakbox.duckdb` that is a faithful analytical copy of the
 vault with identities replaced by **deterministic tokens** and high-risk fields
 (emails) dropped/scrubbed. Because tokenization is deterministic, joins and
 "count distinct" still work — the data stays *useful*, just not *identifying*.
 
 ## Layer 3 — The Gateway
 A **read-only** [DuckDB MCP server](04-prior-art.md) pointed only at
-`databox.duckdb`. The LLM queries through this and sees tokens only.
+`cloakbox.duckdb`. The LLM queries through this and sees tokens only.
 
 ## The Mapping (isolated, off to the side)
 `mapping.duckdb` holds `token -> real value`. It lives **outside the repo** in a

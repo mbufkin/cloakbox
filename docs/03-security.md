@@ -1,6 +1,6 @@
 # 03 — Security & isolation
 
-DataBox's safety comes from **layered controls**, not a single trick. No one control
+Cloakbox's safety comes from **layered controls**, not a single trick. No one control
 is trusted on its own.
 
 ## Controls
@@ -8,9 +8,9 @@ is trusted on its own.
 |---|---|
 | Vault opened `READ_ONLY` | The pipeline can never write to / corrupt source data |
 | Salt in a `0600` file, outside the repo | Tokens can't be brute-forced; salt never committed |
-| Salt injected as a runtime TEMP MACRO | Secret never lands in `databox.duckdb` or generated SQL |
-| Mapping stored outside the repo (`~/.databox_vault/`) | The gateway process can't reach re-identification data |
-| Read-only MCP gateway pointed only at `databox.duckdb` | The LLM can't write, and can't open other files |
+| Salt injected as a runtime TEMP MACRO | Secret never lands in `cloakbox.duckdb` or generated SQL |
+| Mapping stored outside the repo (`~/.cloakbox_vault/`) | The gateway process can't reach re-identification data |
+| Read-only MCP gateway pointed only at `cloakbox.duckdb` | The LLM can't write, and can't open other files |
 | `.cursorignore` + Cursor rule | The editor's own agent won't read the vault/mapping/salt |
 | Fail-closed `validate` (email scan + token format) | A leak blocks the build (non-zero exit) instead of shipping |
 | Tokens-only decode audit log | Every re-identification is attributable, without logging PII |
@@ -18,7 +18,7 @@ is trusted on its own.
 ## The critical caveat (read this)
 A DuckDB read-only connection **stops writes but does not sandbox the
 filesystem**. Read-only is *necessary, not sufficient*. The gateway must:
-- point **only** at `databox.duckdb`, and
+- point **only** at `cloakbox.duckdb`, and
 - run as a user/process that has **no read access** to the vault, mapping, or salt.
 
 That OS-level separation (file permissions / separate directory) is what actually

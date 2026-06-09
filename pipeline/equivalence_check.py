@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-EQUIVALENCE CHECK — prove the Data Box gives the SAME answers as the vault.
+EQUIVALENCE CHECK — prove the Cloakbox gives the SAME answers as the vault.
 
-The promise of DataBox is: we only replaced identities (names/IDs -> tokens) and
+The promise of Cloakbox is: we only replaced identities (names/IDs -> tokens) and
 dropped a few high-risk fields (e.g. emails). Every analytical value — courses,
 scores, campuses, counts — is untouched. Therefore any report you ran against the
-vault must produce identical numbers against the Data Box; only the person-labels
+vault must produce identical numbers against the Cloakbox; only the person-labels
 change (name -> token), and that mapping is one-to-one, so groupings/joins survive.
 
 This script proves that four ways:
@@ -15,7 +15,7 @@ This script proves that four ways:
                  (the only allowed difference is the intentional email scrub).
   3. IDENTITY    every tokenized column is a perfect 1-to-1 swap (no merged or
                  split identities) -> joins and "count distinct" survive.
-  4. REPORTS     the report definitions in databox_config.py return identical
+  4. REPORTS     the report definitions in cloakbox_config.py return identical
                  result sets on vault vs box.
 
 Run AFTER `build`:  python3 equivalence_check.py
@@ -27,7 +27,7 @@ import sys
 
 import duckdb
 
-import databox_config as cfg
+import cloakbox_config as cfg
 
 
 def q_ident(name: str) -> str:
@@ -37,7 +37,7 @@ def q_ident(name: str) -> str:
 def connect():
     con = duckdb.connect()  # in-memory driver; attach all three files read-only
     con.execute(f"ATTACH '{os.path.abspath(cfg.VAULT_PATH)}' AS vault (READ_ONLY)")
-    con.execute(f"ATTACH '{os.path.abspath(cfg.DATABOX_PATH)}' AS box (READ_ONLY)")
+    con.execute(f"ATTACH '{os.path.abspath(cfg.CLOAKBOX_PATH)}' AS box (READ_ONLY)")
     con.execute(f"ATTACH '{cfg.MAPPING_PATH}' AS map (READ_ONLY)")
     return con
 
@@ -68,8 +68,8 @@ def diff_count(con, sql_a: str, sql_b: str) -> int:
 
 
 def main() -> None:
-    if not os.path.exists(cfg.DATABOX_PATH):
-        sys.exit("ERROR: databox not found — run `build` first.")
+    if not os.path.exists(cfg.CLOAKBOX_PATH):
+        sys.exit("ERROR: cloakbox not found — run `build` first.")
     con = connect()
 
     failures = []
@@ -179,7 +179,7 @@ def main() -> None:
         for f in failures:
             print("  - " + f)
         sys.exit(1)
-    print("\nEQUIVALENCE PASSED — Data Box reproduces the vault's output exactly")
+    print("\nEQUIVALENCE PASSED — Cloakbox reproduces the vault's output exactly")
     print("(identities swapped 1-to-1; no joins or counts lost).")
 
 

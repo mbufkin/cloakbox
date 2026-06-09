@@ -1,6 +1,6 @@
 name: pipeline
 
-# Runs the FULL DataBox pipeline on synthetic data: generate -> build -> validate
+# Runs the FULL Cloakbox pipeline on synthetic data: generate -> build -> validate
 # -> prove equivalence. This is both the test suite and living proof the framework
 # works end-to-end. No real data ever touches CI.
 
@@ -26,15 +26,15 @@ jobs:
         working-directory: pipeline
         run: python make_example_vault.py
 
-      - name: Build the Data Box
+      - name: Build the Cloakbox
         working-directory: pipeline
         run: |
-          python build_databox.py init
-          python build_databox.py build
+          python build_cloakbox.py init
+          python build_cloakbox.py build
 
       - name: Validate (fail-closed PII + k-anonymity)
         working-directory: pipeline
-        run: python build_databox.py validate
+        run: python build_cloakbox.py validate
 
       - name: Prove functional equivalence
         working-directory: pipeline

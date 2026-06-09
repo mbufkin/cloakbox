@@ -1,2 +1,2 @@
-# DataBox core dependency. Pin a recent DuckDB; bump deliberately.
+# Cloakbox core dependency. Pin a recent DuckDB; bump deliberately.
 duckdb>=1.1.0

@@ -1,8 +1,8 @@
-# DataBox
+# Cloakbox
 
 **Let any LLM analyze your sensitive data — without ever showing it a real identity.**
 
-DataBox builds a sanitized, analysis-ready copy of your database in which people are
+Cloakbox builds a sanitized, analysis-ready copy of your database in which people are
 replaced by stable, join-preserving tokens. An LLM queries the copy (read-only) and
 sees tokens like `SUB_2c17917e63b5` instead of names. A separate, isolated, human-only
 tool can re-identify when a person genuinely needs to — and every reversal is audited.
@@ -11,19 +11,19 @@ tool can re-identify when a person genuinely needs to — and every reversal is 
 > Reuses mature building blocks; see [docs/04-prior-art.md](docs/04-prior-art.md).
 
 ```
- VAULT (real data)  ──build──►  DATA BOX (tokens, no PII)  ──read-only MCP──►  LLM
+ VAULT (real data)  ──build──►  CLOAKBOX (tokens, no PII)  ──read-only MCP──►  LLM
    read-only                          │
                                       └──►  MAPPING (isolated)  ◄── manual, human-only decoder
 ```
 
 ## Why it's different
 Most "PII firewalls" redact text in flight as the AI hits real data — a detection
-miss is a live leak. DataBox inverts that: it **pre-sanitizes the whole warehouse**
+miss is a live leak. Cloakbox inverts that: it **pre-sanitizes the whole warehouse**
 with an explicit, fail-closed policy, then lets the AI roam the clean copy freely.
 And it **proves no analytical value was lost**: `equivalence_check.py` shows reports
 return identical numbers on the vault and the box.
 
-| | Runtime PII proxy | **DataBox** |
+| | Runtime PII proxy | **Cloakbox** |
 |---|---|---|
 | Basis | Detection (miss = leak) | Explicit per-column policy + fail-closed scan |
 | Cross-table joins | Best-effort | Preserved by deterministic tokens |
@@ -36,12 +36,36 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 cd pipeline
 python3 make_example_vault.py     # generate a fake vault
-python3 build_databox.py init     # create the secret salt (once)
-python3 build_databox.py build    # vault -> sanitized databox + isolated mapping
-python3 build_databox.py validate # fail-closed PII + k-anonymity scan
+python3 build_cloakbox.py init     # create the secret salt (once)
+python3 build_cloakbox.py build    # vault -> sanitized cloakbox + isolated mapping
+python3 build_cloakbox.py validate # fail-closed PII + k-anonymity scan
 python3 equivalence_check.py      # prove the box == the vault, numerically
 ```
 Full walkthrough: **[docs/quickstart.md](docs/quickstart.md)**.
+
+### See it run
+The build is **fail-closed** and the result is **provably equivalent** to the source:
+
+```text
+$ python3 build_cloakbox.py validate
+== Residual PII scan (emails) ==
+  OK — no email-shaped values found.
+== Token format check ==
+  (checked all policy-tokenized columns)
+== k-anonymity report (k=5) ==
+  ok   students: 0 QI-groups below k on (grade_level, campus)
+  WARN enrollments: 403 QI-groups below k on (course_id, grade, campus)
+VALIDATION PASSED
+
+$ python3 equivalence_check.py
+== 4a) Aggregate report equivalence (numbers must match exactly) ==
+  IDENTICAL          passed assessments per course
+  IDENTICAL          distinct subjects per campus
+  IDENTICAL          enrollments joined to courses, count per subject area
+== 4b) Identity-labelled report (vault relabelled via mapping == box) ==
+  IDENTICAL          distinct subjects per teacher
+EQUIVALENCE PASSED — Cloakbox reproduces the vault's output exactly
+```
 
 ## How it works
 1. **Tokenize, deterministically.** `PREFIX_ + sha256(salt || domain || value)`.
@@ -49,7 +73,7 @@ Full walkthrough: **[docs/quickstart.md](docs/quickstart.md)**.
    box can't be reversed. ([policy](docs/02-anonymization-policy.md))
 2. **Fail closed.** `validate` scans for residual emails and malformed tokens and
    reports k-anonymity violations; a leak blocks the build.
-3. **Gate read-only.** A DuckDB MCP server points only at `databox.duckdb`.
+3. **Gate read-only.** A DuckDB MCP server points only at `cloakbox.duckdb`.
    ([gateway template](gateway/))
 4. **Re-identify out-of-band.** The [decoder](decode/) is a manual, isolated,
    audited CLI — never reachable by the model.
@@ -63,7 +87,7 @@ docs/       architecture, anonymization policy, security, prior art, decoder, qu
 ```
 
 ## Point it at your own data
-Edit [`pipeline/databox_config.py`](pipeline/databox_config.py): set the vault path
+Edit [`pipeline/cloakbox_config.py`](pipeline/cloakbox_config.py): set the vault path
 and adjust the column rules and report definitions to your schema. Re-run build +
 equivalence. **Never commit real data or the salt** — see `.gitignore`.
 

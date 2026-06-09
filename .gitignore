@@ -10,7 +10,7 @@ pipeline/build/
 # Secrets / decode side
 *.salt
 salt.txt
-.databox_vault/
+.cloakbox_vault/
 
 # Python
 __pycache__/

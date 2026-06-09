@@ -1,6 +1,6 @@
-# 04 — Prior art & how DataBox differs
+# 04 — Prior art & how Cloakbox differs
 
-There is a healthy ecosystem of "PII firewalls" for LLMs. DataBox deliberately
+There is a healthy ecosystem of "PII firewalls" for LLMs. Cloakbox deliberately
 reuses their mature building blocks and only adds the thin glue that's specific to
 the **pre-sanitized analytical warehouse** pattern.
 
@@ -18,13 +18,13 @@ Most tools sit in the **message path** and redact PII from whatever text flows b
 
 These are excellent for **unstructured** chat/RAG traffic.
 
-## How DataBox differs
+## How Cloakbox differs
 Runtime proxies *let the AI hit real data and scrub on the fly* — a detection miss
-is a live leak. DataBox inverts that: it **pre-builds a separate, materialized,
+is a live leak. Cloakbox inverts that: it **pre-builds a separate, materialized,
 sanitized analytical copy** with an explicit allow-list, then lets the AI roam the
 clean copy freely.
 
-| | Runtime PII proxy | DataBox |
+| | Runtime PII proxy | Cloakbox |
 |---|---|---|
 | When | At query time, on bytes in flight | Ahead of time, on the whole warehouse |
 | Basis | Detection (miss = leak) | Explicit per-column policy + fail-closed scan |

@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """
-Generate a SYNTHETIC example vault so you can run the whole DataBox pipeline
+Generate a SYNTHETIC example vault so you can run the whole Cloakbox pipeline
 end-to-end with zero real data.
 
 It writes `data/vault.duckdb` with a small, education-flavored schema (students,
 teachers, courses, enrollments, assessments). Every name, email, and id is
 randomly generated — there is no real person in here. This is what the default
-`databox_config.py` rules are written against.
+`cloakbox_config.py` rules are written against.
 
 Usage:
   python3 make_example_vault.py            # ~400 students, deterministic (seed=42)
@@ -22,7 +22,7 @@ import random
 
 import duckdb
 
-import databox_config as cfg
+import cloakbox_config as cfg
 
 FIRST = ["Avery", "Bao", "Carlos", "Dana", "Elena", "Femi", "Grace", "Hassan",
          "Ivy", "Jamal", "Kira", "Liam", "Mei", "Noah", "Omar", "Priya",
@@ -134,9 +134,9 @@ def main():
     print(f"  students={len(students)}  teachers={len(teachers)}  courses={len(courses)}")
     print(f"  enrollments={len(enrollments)}  assessments={len(assessments)}")
     print("\nNext:")
-    print("  python3 build_databox.py init")
-    print("  python3 build_databox.py build")
-    print("  python3 build_databox.py validate")
+    print("  python3 build_cloakbox.py init")
+    print("  python3 build_cloakbox.py build")
+    print("  python3 build_cloakbox.py validate")
     print("  python3 equivalence_check.py")
 
 

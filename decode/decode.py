@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-DataBox DECODER — the isolated re-identification tool.
+Cloakbox DECODER — the isolated re-identification tool.
 
-It takes output produced by an LLM (text, a file, or a CSV) that contains DataBox
+It takes output produced by an LLM (text, a file, or a CSV) that contains Cloakbox
 tokens like `SUB_2c17917e63b5` and replaces them with the real values, using the
-private mapping at `~/.databox_vault/mapping.duckdb`.
+private mapping at `~/.cloakbox_vault/mapping.duckdb`.
 
 WHY THIS IS A SEPARATE TOOL (read ../docs/05-decoder.md)
 --------------------------------------------------------
@@ -18,9 +18,9 @@ so a prompt-injection or bug on the LLM side has no path to real identities.
 SAFETY
 ------
 * Decoded output contains real PII. By default it prints to your screen; only write
-  it to disk somewhere private (never back into the repo / databox / any LLM-readable
+  it to disk somewhere private (never back into the repo / cloakbox / any LLM-readable
   path).
-* Every run is logged to `~/.databox_vault/decode_audit.log` (TOKENS ONLY — never the
+* Every run is logged to `~/.cloakbox_vault/decode_audit.log` (TOKENS ONLY — never the
   decoded values), giving you an audit trail of what was re-identified and when.
 
 USAGE
@@ -44,12 +44,12 @@ import duckdb
 
 # --- Path resolution (independent of the pipeline, by design) ----------------
 DECODE_DIR = os.environ.get(
-    "DATABOX_DECODE_DIR", os.path.expanduser("~/.databox_vault")
+    "CLOAKBOX_DECODE_DIR", os.path.expanduser("~/.cloakbox_vault")
 )
 MAPPING_PATH = os.path.join(DECODE_DIR, "mapping.duckdb")
 AUDIT_LOG = os.path.join(DECODE_DIR, "decode_audit.log")
 
-# A DataBox token is a short uppercase domain prefix + "_" + 12 hex chars.
+# A Cloakbox token is a short uppercase domain prefix + "_" + 12 hex chars.
 # We match generically (don't hard-code prefixes) and rely on the mapping lookup,
 # so new token domains keep working without editing this file.
 TOKEN_RX = re.compile(r"\b[A-Z]{2,5}_[0-9a-f]{12}\b")
@@ -60,7 +60,7 @@ def load_mapping(tokens: set) -> dict:
     if not os.path.exists(MAPPING_PATH):
         sys.exit(
             f"ERROR: mapping not found at {MAPPING_PATH}\n"
-            "  Build it first with the pipeline: `python3 build_databox.py build`."
+            "  Build it first with the pipeline: `python3 build_cloakbox.py build`."
         )
     if not tokens:
         return {}
@@ -113,7 +113,7 @@ def decode_text(text: str):
 
 
 def main() -> None:
-    ap = argparse.ArgumentParser(description="DataBox isolated decoder")
+    ap = argparse.ArgumentParser(description="Cloakbox isolated decoder")
     src = ap.add_mutually_exclusive_group(required=True)
     src.add_argument("--text", help="decode a literal string")
     src.add_argument("--file", help="decode a text/CSV file")
