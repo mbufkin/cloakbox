@@ -1,0 +1,9 @@
+# Keep AI agents away from anything that is, or can reverse, real data.
+# Even though these are gitignored, .cursorignore stops the editor's AI from
+# reading them in-place.
+data/
+*.duckdb
+*.duckdb.wal
+salt.txt
+*.salt
+.databox_vault/

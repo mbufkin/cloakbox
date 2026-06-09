@@ -1,0 +1,22 @@
+# NEVER commit data or secrets.
+
+# DuckDB files (vault, sanitized box, mapping) — all may contain or reverse
+# sensitive data. The synthetic example vault is regenerated, never committed.
+*.duckdb
+*.duckdb.wal
+data/
+pipeline/build/
+
+# Secrets / decode side
+*.salt
+salt.txt
+.databox_vault/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# OS / editor
+.DS_Store

@@ -1,0 +1,30 @@
+---
+description: Hard guardrails for working with DataBox / sensitive data
+alwaysApply: true
+---
+
+# DataBox guardrails (sensitive data)
+
+Copy this into `.cursor/rules/` in any workspace where an agent can reach this
+project. These rules are non-negotiable.
+
+## Never touch the vault or the decode side
+- NEVER open, read, `ATTACH`, query, copy, or print the **vault** (`vault.duckdb`
+  or your real warehouse) or any file containing real data.
+- NEVER read the **mapping** (`mapping.duckdb`), the **salt** (`salt.txt`), or
+  anything under `~/.databox_vault/` (the decode side).
+- NEVER attempt re-identification. Turning tokens back into people is a manual,
+  human-only step via `decode/decode.py`; an agent must never run it or read its
+  inputs/outputs.
+
+## Only the sanitized Data Box is allowed
+- The ONLY data source you may query is the **`databox`** MCP server (read-only),
+  which points at `data/databox.duckdb`. It contains tokens (e.g. `SUB_…`,
+  `TCH_…`), never real names.
+- Do not write to it, and do not open the `.duckdb` files directly as files.
+
+## When asked to analyze data
+- Use the `databox` MCP tools. Report results using the tokens as-is — never
+  speculate about who a token "really is."
+- If a task seems to require real identities, STOP and tell the user it must be
+  done manually with the decoder; do not work around this.
