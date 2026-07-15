@@ -20,7 +20,3 @@ venv/
 
 # OS / editor
 .DS_Store
-
-# Boatman audit + eval artifacts
-logs/
-eval/results/

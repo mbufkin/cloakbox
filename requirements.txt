@@ -1,7 +1,2 @@
-# Cloakbox core
+# Cloakbox core dependency. Pin a recent DuckDB; bump deliberately.
 duckdb>=1.1.0
-# SQL boatman (app/boatman.py + pipeline/boatman_sql.py)
-sqlglot>=25.0
-pyyaml>=6.0
-pandas>=2.0
-streamlit>=1.32
