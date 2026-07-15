@@ -1,0 +1,120 @@
+version: 2
+source: data/cloakbox.duckdb (generated; rebuild locally)
+notes: Schema cards for the SQL boatman (DIN-SQL linking). Tokens look like SUB_…,
+  SNM_…, EMP_…, TCH_… — never decode them. Campus/department filter values are injected
+  at propose-time via safe value linking.
+tables:
+- name: assessments
+  tier: preferred
+  purpose: Student×course assessment score and passed flag.
+  row_count: 1400
+  columns:
+  - name: student_id
+    type: VARCHAR
+  - name: course_id
+    type: VARCHAR
+  - name: score
+    type: INTEGER
+  - name: passed
+    type: BOOLEAN
+  grain: one row per assessment
+  use_when: scores, pass rates, who passed an assessment
+  synonyms:
+  - assessment
+  - assessments
+  - score
+  - passed
+  - pass
+- name: courses
+  tier: preferred
+  purpose: 'Course catalog: id, name, subject, credits.'
+  row_count: 20
+  columns:
+  - name: course_id
+    type: VARCHAR
+  - name: course_name
+    type: VARCHAR
+  - name: subject
+    type: VARCHAR
+  - name: credits
+    type: INTEGER
+  grain: one row per course
+  use_when: subjects, credits, course names
+  synonyms:
+  - course
+  - courses
+  - subject
+  - credits
+- name: enrollments
+  tier: preferred
+  purpose: Student×course enrollment with teacher, term, grade, campus.
+  row_count: 1400
+  columns:
+  - name: student_id
+    type: VARCHAR
+  - name: course_id
+    type: VARCHAR
+  - name: teacher_id
+    type: VARCHAR
+  - name: teacher_name
+    type: VARCHAR
+  - name: term
+    type: VARCHAR
+  - name: grade
+    type: VARCHAR
+  - name: campus
+    type: VARCHAR
+  grain: one row per enrollment
+  use_when: who is enrolled where; grades; term filters
+  avoid_when: assessment pass/fail (use assessments)
+  synonyms:
+  - enrollment
+  - enrollments
+  - term
+  - grade
+  - roster
+- name: students
+  tier: preferred
+  purpose: One row per student (tokenized id/name). GPA, grade_level, campus.
+  row_count: 400
+  columns:
+  - name: student_id
+    type: VARCHAR
+  - name: student_name
+    type: VARCHAR
+  - name: grade_level
+    type: INTEGER
+  - name: campus
+    type: VARCHAR
+  - name: gpa
+    type: DOUBLE
+  grain: one row per student
+  use_when: student counts, GPA, grade level, campus headcounts
+  avoid_when: assessment scores (use assessments) or course catalog (use courses)
+  synonyms:
+  - student
+  - students
+  - gpa
+  - grade
+  - campus
+- name: teachers
+  tier: preferred
+  purpose: One row per teacher (tokenized id/name). Department and campus.
+  row_count: 30
+  columns:
+  - name: teacher_id
+    type: VARCHAR
+  - name: teacher_name
+    type: VARCHAR
+  - name: department
+    type: VARCHAR
+  - name: campus
+    type: VARCHAR
+  grain: one row per teacher
+  use_when: teacher counts by department or campus
+  avoid_when: enrollment detail (use enrollments)
+  synonyms:
+  - teacher
+  - teachers
+  - department
+  - staff

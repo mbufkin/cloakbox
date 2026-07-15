@@ -78,12 +78,28 @@ EQUIVALENCE PASSED — Cloakbox reproduces the vault's output exactly
 4. **Re-identify out-of-band.** The [decoder](decode/) is a manual, isolated,
    audited CLI — never reachable by the model.
 
+
+## SQL Boatman (natural language → DuckDB)
+
+The model is a **query boatman**: it drafts read-only SQL from schema cards; you
+approve and run; **result rows appear in a separate pane and never go back into
+the model**. Research-backed dual-output pattern — see [`docs/06-boatman.md`](docs/06-boatman.md).
+
+```bash
+# After building the (synthetic) cloakbox:
+python3 scripts/generate_schema_cards.py
+python3 scripts/run_boatman_eval.py          # gate + retrieval checks
+python3 -m streamlit run app/boatman.py     # dual-pane UI (Ollama by default)
+```
+
 ## Layout
 ```
-pipeline/   build engine, policy config, equivalence check, synthetic-data generator
+pipeline/   build engine, policy config, equivalence check, synthetic-data generator, SQL boatman
 decode/     isolated, human-only re-identification tool
 gateway/    read-only MCP config + agent guardrail rule (templates)
-docs/       architecture, anonymization policy, security, prior art, decoder, quickstart
+docs/       architecture, anonymization policy, security, prior art, decoder, boatman, quickstart
+app/        Streamlit SQL boatman UI (dual-pane)
+eval/       Boatman golden cases
 ```
 
 ## Point it at your own data
